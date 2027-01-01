@@ -51,17 +51,21 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-https://api.useeasyorder.com/api}
     container_name: easyorder-frontend
     ports:
       - "80:80"
-    environment:
-      - VITE_API_URL=${VITE_API_URL:-https://api.useeasyorder.com/api}
     depends_on:
       - backend
     restart: unless-stopped
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    cpus: 0.5
+    mem_limit: 256m
 
   tunnel:
     image: cloudflare/cloudflared:latest
@@ -74,4 +78,3 @@ services:
 
 volumes:
   pgdata:
-
